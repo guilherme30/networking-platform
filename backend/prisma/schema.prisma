@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Network {
+  id          Int     @id @default(autoincrement())
+  name        String
+  description String?
+  status      Boolean @default(true)
+
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now()) @updatedAt
+  users     User[]
+  registers Register[]
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  lastName String
+  phone    String?
+  email    String
+  password String
+  status   Boolean @default(true)
+  role     Role    @default(ADMIN)
+
+  networkId Int
+  network   Network @relation(fields: [networkId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+model Register {
+  id         Int            @id @default(autoincrement())
+  name       String
+  email      String
+  enterprise String
+  reason     String
+  status     RegisterStatus @default(PRE_REGISTERED)
+
+  networkId Int
+  network   Network @relation(fields: [networkId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+enum RegisterStatus {
+  PRE_REGISTERED
+  ACCEPTED
+  REGISTERED
+  REJECTED
+  DELETED
+}
+
+enum Role {
+  ADMIN
+  USER
+}
